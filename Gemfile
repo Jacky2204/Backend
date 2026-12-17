@@ -1,5 +1,7 @@
 source "https://rubygems.org"
 
+# add pagination
+gem "will_paginate"
 # create token for authentication
 gem "jwt"
 # use "fiddle" for add rails console in 4.0 version

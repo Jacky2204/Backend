@@ -76,6 +76,24 @@ class Api::AuthController < ApplicationController
   }, status: :ok
   end
 
+  def user
+  user = User.find_by(id: params[:id])
+
+  if user
+    render json: {
+      message: "User data found successfully",
+      user: {
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        role: user.role
+      }
+    }, status: :ok
+  else
+    render json: { message: "User not found" }, status: :not_found
+  end
+  end
+
   # private method
   private
 

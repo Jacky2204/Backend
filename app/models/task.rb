@@ -2,15 +2,15 @@ class Task < ApplicationRecord
   belongs_to :user
 
   enum :status, {
-    pending: 0,
-    in_progress: 1,
-    completed: 2
+    Pending: 0,
+    In_Progress: 1,
+    Completed: 2
   }
 
   enum :priority, {
-    low: 0,
-    medium: 1,
-    high: 2
+    Low: 0,
+    Medium: 1,
+    High: 2
   }
 
   validates :title, presence: true

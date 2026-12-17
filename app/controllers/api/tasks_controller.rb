@@ -5,21 +5,17 @@ module Api
     # GET /api/tasks
     # Display all tasks for admin and own tasks for user
     def index
-      tasks = current_user.admin? ? Task.all : current_user.tasks
+      tasks = current_user.admin? ? Task.includes(:user).all : current_user.tasks.includes(:user)
+
+      # handle records per page
+      tasks = tasks.paginate(
+          page: params[:page],
+          per_page: 10
+        )
 
       render json: {
         message: "Tasks fetched successfully",
-        tasks: tasks.map do |task|
-          {
-            id: task.id,
-            title: task.title,
-            description: task.description,
-            status: task.status,
-            priority: task.priority,
-            due_date: task.due_date,
-            user_id: task.user_id
-          }
-        end
+        tasks: tasks.map {|task| task_json(task)}
       }, status: :ok
     end
 
@@ -30,15 +26,7 @@ module Api
 
       render json: {
         message: "Task found successfully",
-        task: {
-          id: task.id,
-          title: task.title,
-          description: task.description,
-          status: task.status,
-          priority: task.priority,
-          due_date: task.due_date,
-          user_id: task.user_id
-        }
+        task: task_json(task)
       }, status: :ok
     end
 
@@ -50,15 +38,7 @@ module Api
       if task.save
         render json: {
           message: "Task created successfully",
-          task: {
-            id: task.id,
-            title: task.title,
-            description: task.description,
-            status: task.status,
-            priority: task.priority,
-            due_date: task.due_date,
-            user_id: task.user_id
-          }
+          task: task_json(task)
         }, status: :created
       else
         render json: {
@@ -75,15 +55,7 @@ module Api
       if task.update(task_params)
         render json: {
           message: "Task updated successfully",
-          task: {
-            id: task.id,
-            title: task.title,
-            description: task.description,
-            status: task.status,
-            priority: task.priority,
-            due_date: task.due_date,
-            user_id: task.user_id
-          }
+          task: task_json(task)
         }, status: :ok
       else
         render json: {
@@ -123,6 +95,31 @@ module Api
       else
         current_user.tasks.find(params[:id])
       end
+    end
+
+     # Reusable task JSON structure
+    def task_json(task)
+      {
+        id: task.id,
+        title: task.title,
+        description: task.description,
+        status: task.status,
+        priority: task.priority,
+        due_date: task.due_date,
+        user_id: task.user_id,
+        user: {
+          id: task.user.id,
+          name: task.user.name,
+          email: task.user.email
+        }
+      }
+    end
+
+     # Handle task not found
+    rescue_from ActiveRecord::RecordNotFound do
+      render json: {
+        error: "Task not found."
+      }, status: :not_found
     end
 
   end
